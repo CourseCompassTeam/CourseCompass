@@ -43,7 +43,7 @@ For local work, create a `.env` file at the repository root (git-ignored; never 
 
 #### `DATABASE_URL`
 
-- `postgresql://postgres:<password>@34.67.68.21:5432/postgres?sslmode=require` for local work
+- For local work, ask the dev team for the database URL. Do not look up the Cloud SQL IP yourself. Use the Auth Proxy setup in the README (port 5434) so the connection goes through your authorized network
 - If missing, the API still starts and answers from hardcoded mock facts
 
 #### `LLM_PROVIDER`, `LLM_MODEL`, `GCP_PROJECT_ID`, `GCP_LOCATION`

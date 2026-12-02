@@ -272,10 +272,10 @@ export GCP_PROJECT_ID="coursecompass-509519"
 ./scripts/auth-gcp.sh          # or: ./scripts/auth-gcp.sh --login
 ```
 
-**Important:** `scripts/deploy-backend.sh` uses `--set-env-vars`, which
-**replaces** all Cloud Run environment variables and can drop `DATABASE_URL`
-and Clerk settings. Prefer building the image, then deploying only the image
-so existing env vars stay in place:
+**Important:** `scripts/deploy-backend.sh` now uses `--update-env-vars` and
+defaults `APP_ENV=production`, so `DATABASE_URL`, Clerk, CORS, and Cloud SQL
+stay in place. Prefer building the image, then deploying only the image
+if you want to change nothing except the container:
 
 ```bash
 gcloud builds submit backend \
