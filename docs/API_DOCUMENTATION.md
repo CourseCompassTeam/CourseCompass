@@ -99,6 +99,39 @@ Example response (illustrative: the structure was observed in a live test; the v
 
 Responses: `200` with `{"status": "created" | "exists" | "skipped" | "ignored"}`; `401` bad signature; `422` default program missing (Clerk retries); `501`/`503` not configured.
 
+## 3b. Other endpoints
+
+All routes below need the same identity as `POST /api/v1/query`: a Clerk Bearer token, or `X-Dev-Student-Id` in `local`, `staging`, and `test` only.
+
+### Transcript (`/api/v1/transcript`)
+
+| Method and path | Purpose | Notes |
+|---|---|---|
+| `POST /upload` | Parse an unofficial PDF transcript and replace the student's transcript rows | `multipart/form-data`, field `file`. PDF only, 10 MB max. No LLM. Courses not in the catalog are skipped. An empty parse does not delete the existing transcript. Returns parsed courses plus `saved` and `skipped` counts. |
+| `GET /review` | Data for the substitution matcher: open requirements, course pool, and declared substitutions | Read only |
+| `POST /substitutions` | Declare or replace the course that substitutes for one required course | Replaces any existing declaration for that requirement |
+| `DELETE /substitutions/{substitution_id}` | Remove one declared substitution | 404 if it isn't this student's |
+
+Errors for `upload`: 400 for a non-PDF, empty, or oversized file; 401 for a missing identity; 404 for an unknown student; 501 when `DATABASE_URL` is not set.
+
+### Schedule (`/api/v1/schedule`)
+
+| Method and path | Purpose | Notes |
+|---|---|---|
+| `POST /build` | Plan the student's remaining courses and save the result as a draft | Saves the result as a draft |
+| `GET /api/v1/schedule` | List the student's schedules, oldest first | Read only |
+| `POST /{schedule_id}/export` | Mark one schedule as exported | No `.ics` file yet (see Known gaps) |
+
+### Orchestration smoke check
+
+- `POST /api/v1/orchestration/route` sends a query through the Vertex tool chooser and returns the chosen tool. It does not call tools or the database. Use it for smoke tests in staging only.
+
+### Admin ingestion (`/api/v1/admin/ingest`) — not implemented
+
+- `POST /course` and `POST /transcripts` accept an upload and return 202, but the handlers raise `NotImplementedError`, so the call fails with a 500. Do not use them yet.
+- `GET /status/{job_id}` is also a stub.
+- The module docstring says these are rate limited to 10 requests per minute. No limiter was found in the code. This is tracked as an open question.
+
 ## 4. Error codes and meanings
 
 Errors raised by the app share one envelope, for example, a model rate limit:

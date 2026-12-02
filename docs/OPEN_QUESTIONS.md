@@ -15,9 +15,9 @@ purpose, so the team can decide together.
    10 requests per minute?
 6. **Clerk token verification on the backend.** Clerk's Python SDK, or manual
    JWT verification?
-7. **MCP transport.** ADR-004 says internal components use direct function
-   calls, but the Container Diagram shows an MCP server talking to the
-   API Gateway over JSON-RPC. Which one?
+7. ~~**MCP transport.**~~ **Decided:** internal components use direct
+   in-process function calls (ADR-004). The Level 2 container diagram is
+   updated to match. The JSON-RPC arrow is removed.
 8. ~~Schema gaps and typos in the Detailed Design~~ CLEARED. All items were fixed in the table migrations::
    - `courses` has no description column, but US-02 returns course descriptions.
    - ~~There's no link from a Clerk user to a `students` row.~~ **Decided (SCRUM-42):** a Clerk `user.created` webhook creates the row.
@@ -30,11 +30,14 @@ purpose, so the team can decide together.
 9. **Python linter and formatter** to enforce the Google style guide.
 10. ~~Seed data content.~~ CLEARED
 11. **PR template and GitHub branch protection settings.**
-<<<<<<< HEAD
-12. **Dependency versions.** `migrations/package.json` uses `latest` and
-    `backend/requirements.txt` is unpinned. (The frontend is pinned, with a
-    committed `package-lock.json`.)
-13. **`POST /api/v1/query` response content.** The API spec only documents
+12. **Dependency versions.** `backend/requirements.txt` and `frontend/`
+    are pinned. `migrations/package.json` still uses `latest` for
+    `node-pg-migrate`; pin it.
+13. **LLM provider.** ~~Gemini, OpenAI, or Claude?~~ **Decided (SCRUM-11):**
+    Vertex AI Gemini via `VertexGeminiProvider` (`LLM_PROVIDER=vertex`),
+    using Application Default Credentials. Model id is configurable
+    (`LLM_MODEL`, default `gemini-2.5-flash`).
+14. **`POST /api/v1/query` response content.** The API spec only documents
     the `audit` content (`creditsRemaining`, `requirementsMet`,
     `missingCourses`). The frontend currently expects these tentative shapes,
     which the backend should confirm or change:
@@ -42,10 +45,3 @@ purpose, so the team can decide together.
     - `recommendation`: `courses: [{ code, title, description }]`
     - `redirect`: `resourceName` and `url` (advising or career services link)
     - The frontend treats any unknown `type` as a redirect.
-=======
-12. **Dependency versions.** The `package.json` files use `latest` until pinned.
-13. **LLM provider.** ~~Gemini, OpenAI, or Claude?~~ **Decided (SCRUM-11):**
-    Vertex AI Gemini via `VertexGeminiProvider` (`LLM_PROVIDER=vertex`),
-    using Application Default Credentials. Model id is configurable
-    (`LLM_MODEL`, default `gemini-2.5-flash`).
->>>>>>> 42b97df (SCRUM-11: Wire Vertex AI Gemini into orchestration layer)
