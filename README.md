@@ -300,8 +300,8 @@ at Vercel build time. CORS must include each browser origin that calls the API.
 
 ## Known gaps
 
-- `build_schedule` (US-04) is still an advising handoff when no saved schedule
-  exists; there is no `.ics` export yet.
+- `build_schedule` (US-04) saves a draft schedule. The `.ics` file is generated in
+  the browser; the server only marks a schedule as exported.
 - Syllabus embeddings are computed at query time; the pgvector column is not
   filled for similarity search in SQL.
 - Production Vercel builds from `main` must include the chat-history client
