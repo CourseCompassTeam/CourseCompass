@@ -120,7 +120,7 @@ Errors for `upload`: 400 for a non-PDF, empty, or oversized file; 401 for a miss
 |---|---|---|
 | `POST /build` | Plan the student's remaining courses and save the result as a draft | Saves the result as a draft |
 | `GET /api/v1/schedule` | List the student's schedules, oldest first | Read only |
-| `POST /{schedule_id}/export` | Mark one schedule as exported | No `.ics` file yet (see Known gaps) |
+| `POST /{schedule_id}/export` | Mark one schedule as exported | The `.ics` file is generated in the browser |
 
 ### Orchestration smoke check
 
