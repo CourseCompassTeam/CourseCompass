@@ -24,8 +24,8 @@
 - Courses can only be looked up by code (for example MSSE 635), not by name
 - Data covers the MSSE program only. Term offerings run only through 2027 SPR 8W2 (May 2, 2027); after that, the offerings tool reports that none are loaded
 - Nothing is saved between visits: the chat clears on refresh and milestone checklists cannot be ticked off
-- No CI, linter, or formatter is configured, so tests run by hand
-- Transcript upload and self-entered courses were not built, so only the two seeded students get real audits
+- No linter or formatter is configured. CI runs both test suites on pull requests
+- Students can upload a PDF transcript (SCRUM-38). Self-entered courses are not built, so a student without an upload gets a generic audit
 
 ---
 
