@@ -129,6 +129,9 @@ Important backend variables:
 | `LLM_MODEL` | Default `gemini-2.5-flash` |
 | `EMBEDDING_MODEL` / `EMBEDDING_DIMENSIONS` | Default `gemini-embedding-001` / `768` |
 | `CORS_ORIGINS` | Comma-separated browser origins |
+| `APP_ENV` | `production` (Cloud Run default), `staging`, `test`, or `local`. Only `local`, `staging`, and `test` accept `X-Dev-Student-Id` |
+| `CLERK_WEBHOOK_SECRET` | Signing secret (`whsec_...`) for `POST /api/v1/webhooks/clerk`. Without it the endpoint returns 503 |
+| `DEFAULT_PROGRAM_NAME` | Program given to new students (default `Master of Science - Software Engineering`). Must exist in `programs`, or the webhook returns 422 |
 | Clerk JWKS / JWT settings | Session verification |
 
 ## Local setup
