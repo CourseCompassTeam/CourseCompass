@@ -264,61 +264,7 @@ Transcript grades: a row is stored as `completed` only for a C or better (or P/C
 
 #### ADRs
 
-##### ADR-005: Frontend Language and Framework
-
-**Status:** Accepted
-
-**Context:**
-
-CourseCompass must have an interactive frontend for users to interact with the system. In addition, the software must comply with our modifiability quality attribute.
-
-**Decision:**
-
-Build CourseCompass using JavaScript and React on the frontend
-
-**Consequences:**
-
-Positive:
-
-- Team Experience and familiarity with the language and framework.
-- Modifiability
-- Extensive support from third-party tools and libraries
-
-Negative:
-
-- Separate language used from the frontend to the back end
-
-**Alternatives Considered:**
-
-- Python
-
-##### ADR-006: Backend Language and Framework
-
-**Status:** Accepted
-
-**Context:**
-
-CourseCompass must have a backend that has the capability to perform complex audit degrees and efficiently interact with an LLM.
-
-**Decision:**
-
-Build CourseCompass using Python and FastAPI on the backend
-
-**Consequences:**
-
-Positive:
-
-- Readability
-- Extensive support from AI third-party tools and libraries
-
-Negative:
-
-- Separate language used for the frontend and the backend
-
-**Alternatives Considered:**
-
-- JavaScript
-- Java
+ADR-005 (frontend) and ADR-006 (backend) are in [Architecture Decision Records](ARCHITECTURE_DECISION_RECORDS.md).
 
 ### Database choices
 
@@ -327,33 +273,7 @@ Negative:
 
 #### ADR
 
-##### ADR-002: Database & Data Storage Strategy
-
-**Status:** Accepted
-
-**Context:**
-
-CourseCompass needs to store and query structured academic data (courses, prerequisites, student progress, etc.) and answer questions within its scope with guaranteed accuracy (required by QA-02) and low latency (called out by QA-01). Both stakeholder interviews flagged a major risk of hallucinations by AI, so the data layer needs to support exact, auditable answers.
-
-**Decision:**
-
-PostgreSQL, accessed exclusively by a repository layer. Database schema and repository interface designed to allow for easy integration of pgvector, actual implementation of pgvector will be in this iteration if time permits.
-
-**Consequences:**
-
-Positive:
-
-- One database technology for the whole application
-- Structured queries are exact and auditable
-- Modifiable to allow for expansion of course catalog and new data sources
-
-Negative:
-
-- If usage scales significantly, a single PostgreSQL instance may eventually need read replicas or caching. Not a concern at the current expected usage, but a known limitation
-
-**Alternatives Considered:**
-
-- NoSQL (MongoDB) for course/student data: Rejected. This non-relational database would not work well with the inherently relational data our application will have
+ADR-002 (database) is in [Architecture Decision Records](ARCHITECTURE_DECISION_RECORDS.md).
 
 ### Third-Party Libraries
 

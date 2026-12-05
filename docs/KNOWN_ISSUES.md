@@ -20,12 +20,12 @@
 
 ## 2. Feature limitations
 
-- Schedule building and .ics export (US-04, a Could Have) was not built. The `build_schedule` tool reads saved schedules, but nothing creates them, so it always reports that none was found
+- Schedule building works: `POST /api/v1/schedule/build` saves a draft. The .ics file is generated in the browser, and the server only marks a schedule as exported
 - Courses can only be looked up by code (for example MSSE 635), not by name
 - Data covers the MSSE program only. Term offerings run only through 2027 SPR 8W2 (May 2, 2027); after that, the offerings tool reports that none are loaded
 - Nothing is saved between visits: the chat clears on refresh and milestone checklists cannot be ticked off
-- No CI, linter, or formatter is configured, so tests run by hand
-- Transcript upload and self-entered courses were not built, so only the two seeded students get real audits
+- No linter or formatter is configured. CI runs both test suites on pull requests
+- Students can upload a PDF transcript (SCRUM-38). Self-entered courses are not built, so a student without an upload gets a generic audit
 
 ---
 
@@ -55,8 +55,6 @@
 
 ## 4. Future enhancements planned
 
-- Build transcript upload so any student gets a real audit
-- Add CI that runs both test suites plus linting on pull request
-- Replace the placeholder advising and Career Services contacts with real data
-- Tune response time to meet the 5-second target
-- Implement schedule building and .ics export
+- Add linting to the CI workflow (both test suites already run on pull requests)
+- Confirm the advising and Career Services contacts are real data. The links now point to Regis resources (SCRUM-49)
+- Tune response time to meet the 5-second target (not yet measured)
