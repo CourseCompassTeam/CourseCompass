@@ -6,6 +6,8 @@
 - [ADR-002: Database & Data Storage Strategy](#adr-002-database--data-storage-strategy)
 - [ADR-003: Infrastructure and Hosting Platform](#adr-003-infrastructure-and-hosting-platform)
 - [ADR-004: Integration Approach](#adr-004-integration-approach)
+- [ADR-005: Frontend Language and Framework](#adr-005-frontend-language-and-framework)
+- [ADR-006: Backend Language and Framework](#adr-006-backend-language-and-framework)
 
 ---
 
@@ -49,7 +51,7 @@ CourseCompass needs to store and query structured academic data (courses, prereq
 
 **Decision:**
 
-PostgreSQL, accessed exclusively by a repository layer. Database schema and repository interface designed to allow for easy integration of pgvector, actual implementation of pgvector will be this iteration if time permits.
+PostgreSQL with the pgvector extension, accessed exclusively by a repository layer. The `syllabus_chunks` table stores embeddings as `vector(768)`, matching `gemini-embedding-001`. The embedding column is nullable, so the schema supports similarity search before every row has an embedding. Embeddings are currently computed at query time and are not yet persisted (see the Known gaps in the Deployment Guide).
 
 **Consequences:**
 
@@ -130,3 +132,63 @@ Negative:
 **Alternatives Considered:**
 
 - Message queue / event-driven architecture: Rejected for this first iteration. Adds infrastructure and operational complexity that is not needed at this scale, especially when all interactions are a simple request/response
+
+---
+
+## ADR-005: Frontend Language and Framework
+
+**Status:** Accepted
+
+**Context:**
+
+CourseCompass must have an interactive frontend for users to interact with the system. In addition, the software must comply with our modifiability quality attribute.
+
+**Decision:**
+
+Build CourseCompass using JavaScript and React on the frontend (Vite for the build and dev server, Vitest for tests).
+
+**Consequences:**
+
+Positive:
+
+- Team experience and familiarity with the language and framework
+- Modifiability
+- Extensive support from third-party tools and libraries
+
+Negative:
+
+- Separate language used from the frontend to the back end
+
+**Alternatives Considered:**
+
+- Python
+
+---
+
+## ADR-006: Backend Language and Framework
+
+**Status:** Accepted
+
+**Context:**
+
+CourseCompass must have a backend that has the capability to perform complex audit degrees and efficiently interact with an LLM.
+
+**Decision:**
+
+Build CourseCompass using Python and FastAPI on the backend (pytest for tests).
+
+**Consequences:**
+
+Positive:
+
+- Readability
+- Extensive support from AI third-party tools and libraries
+
+Negative:
+
+- Separate language used for the frontend and the backend
+
+**Alternatives Considered:**
+
+- JavaScript
+- Java

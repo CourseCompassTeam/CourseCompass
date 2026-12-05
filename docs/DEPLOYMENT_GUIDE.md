@@ -14,7 +14,7 @@
   - A Clerk application (publishable key and JWKS URL)
   - A Vercel project linked to the GitHub repository
 - **Tools:**
-  - Python 3.11
+  - Python 3.12 (matches `backend/Dockerfile`)
   - Node.js LTS (needed only for migrations)
   - git
   - Repo's virtual environment (`pip install -r backend/requirements.txt`).
@@ -43,7 +43,7 @@ For local work, create a `.env` file at the repository root (git-ignored; never 
 
 #### `DATABASE_URL`
 
-- `postgresql://postgres:<password>@34.67.68.21:5432/postgres?sslmode=require` for local work
+- For local work, ask the dev team for the database URL. Do not look up the Cloud SQL IP yourself. Use the Auth Proxy setup in the README (port 5434) so the connection goes through your authorized network
 - If missing, the API still starts and answers from hardcoded mock facts
 
 #### `LLM_PROVIDER`, `LLM_MODEL`, `GCP_PROJECT_ID`, `GCP_LOCATION`
@@ -60,7 +60,7 @@ For local work, create a `.env` file at the repository root (git-ignored; never 
 #### `APP_NAME`, `APP_ENV`
 
 - Set by script
-- `coursecompass-api` and `staging`
+- `coursecompass-api` and `production` (the script default; set `APP_ENV=staging` for a staging service)
 - Set `APP_ENV=production` for real students: only local, staging, and test accept `X-Dev-Student-Id`.
 - The seed script refuses to run when `APP_ENV` is prod or production, in any letter case
 
@@ -94,7 +94,7 @@ For local work, create a `.env` file at the repository root (git-ignored; never 
 1. In the Cloud Console, open Cloud SQL, Create instance, PostgreSQL. Choose Enterprise edition, PostgreSQL 18, us-central1, Single zone, and General purpose - Shared core, 1 vCPU / 1.7 GB (db-g1-small). Edition and machine family cannot be changed between dedicated and shared core later. Use only letters, numbers, and `- _ . ~` in the Postgres password and store it in the password manager
 2. In Cloud SQL Studio (user postgres), run: `CREATE EXTENSION IF NOT EXISTS vector`
 3. Under Connections, add each administrator's laptop public IPv4 as `x.x.x.x/32` (IPv6 is not accepted). Never add `0.0.0.0/0`. The deployed service connects through step 8, not this list
-4. Run the migrations from the migrations folder in one terminal, then check `SELECT name FROM pgmigrations` (16 rows):
+4. Run the migrations from the migrations folder in one terminal, then check `SELECT name FROM pgmigrations` (one row per file in `migrations/migrations/`, 19 at the last check):
 
    ```bash
    cd migrations && npm install && set -a; source ../.env; set +a
@@ -119,7 +119,7 @@ For local work, create a `.env` file at the repository root (git-ignored; never 
    ```
 
    Give the service's runtime service account the Cloud SQL Client role, then set `DATABASE_URL` to `postgresql://postgres:<password>@/postgres?host=/cloudsql/coursecompass-509519:us-central1:coursecompass-db-small`. Use a role limited to the application tables rather than postgres. The live service already has its instance attached (checked in the console on October 9); the deploy script does not add it.
-9. Repeat steps 7 to 8 after every redeploy. The script uses `--set-env-vars`, which Google documents as destructive: it deletes plain environment variables that are not in its list. Better still, add them to the script or switch it to `--update-env-vars`
+9. Steps 7 and 8 are one-time setup. The deploy script uses `--update-env-vars`, so later redeploys keep these variables and the Cloud SQL attachment. If you add a new variable, set it with `--update-env-vars` and add it to `scripts/deploy-backend.sh`
 
 ### Frontend
 
@@ -137,5 +137,5 @@ For local work, create a `.env` file at the repository root (git-ignored; never 
 | Invalid tokens are rejected | Send `Authorization: Bearer aaa.bbb.ccc` | `401 UNAUTHORIZED` |
 | Development header is off | Send `X-Dev-Student-Id` with a seeded ID and ask what is left to graduate | A generic answer, not the student's 6 credits |
 | Browser access works | Open the Vercel site and ask a question | An answer, with no CORS error in the console |
-| Database is healthy | `RUN_DB_TESTS=1 python -m pytest backend/tests/db/test_database_qa.py` | 87 passed (on seeded dev data only) |
+| Database is healthy | `RUN_DB_TESTS=1 python -m pytest backend/tests/db/test_database_qa.py` | All tests pass (on seeded dev data only; the count changes as tests are added) |
 | No errors in logs | Cloud Run, coursecompass-api, Logs | No 500s after the checks above |

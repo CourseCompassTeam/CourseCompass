@@ -129,6 +129,9 @@ Important backend variables:
 | `LLM_MODEL` | Default `gemini-2.5-flash` |
 | `EMBEDDING_MODEL` / `EMBEDDING_DIMENSIONS` | Default `gemini-embedding-001` / `768` |
 | `CORS_ORIGINS` | Comma-separated browser origins |
+| `APP_ENV` | `production` (Cloud Run default), `staging`, `test`, or `local`. Only `local`, `staging`, and `test` accept `X-Dev-Student-Id` |
+| `CLERK_WEBHOOK_SECRET` | Signing secret (`whsec_...`) for `POST /api/v1/webhooks/clerk`. Without it the endpoint returns 503 |
+| `DEFAULT_PROGRAM_NAME` | Program given to new students (default `Master of Science - Software Engineering`). Must exist in `programs`, or the webhook returns 422 |
 | Clerk JWKS / JWT settings | Session verification |
 
 ## Local setup
@@ -272,10 +275,10 @@ export GCP_PROJECT_ID="coursecompass-509519"
 ./scripts/auth-gcp.sh          # or: ./scripts/auth-gcp.sh --login
 ```
 
-**Important:** `scripts/deploy-backend.sh` uses `--set-env-vars`, which
-**replaces** all Cloud Run environment variables and can drop `DATABASE_URL`
-and Clerk settings. Prefer building the image, then deploying only the image
-so existing env vars stay in place:
+**Important:** `scripts/deploy-backend.sh` now uses `--update-env-vars` and
+defaults `APP_ENV=production`, so `DATABASE_URL`, Clerk, CORS, and Cloud SQL
+stay in place. Prefer building the image, then deploying only the image
+if you want to change nothing except the container:
 
 ```bash
 gcloud builds submit backend \
@@ -297,8 +300,8 @@ at Vercel build time. CORS must include each browser origin that calls the API.
 
 ## Known gaps
 
-- `build_schedule` (US-04) is still an advising handoff when no saved schedule
-  exists; there is no `.ics` export yet.
+- `build_schedule` (US-04) saves a draft schedule. The `.ics` file is generated in
+  the browser; the server only marks a schedule as exported.
 - Syllabus embeddings are computed at query time; the pgvector column is not
   filled for similarity search in SQL.
 - Production Vercel builds from `main` must include the chat-history client
