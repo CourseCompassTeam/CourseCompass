@@ -8,7 +8,18 @@ MSSE692_X40_Software Engineering Practicum I
 
 Professor Morgan Worrell
 
-October 11, 2026
+October 11, 2026 (updated December 6, 2026)
+
+---
+ 
+## What changed since October 11
+ 
+- Test counts are current: 233 backend tests (including 9 API integration tests), 135 frontend tests, 4 end-to-end tests, and 199 database tests
+- Frontend line coverage rose from 54.3% to 79.5%, and a CI workflow now runs the test suites on every pull request
+- New features were tested: transcript upload and substitutions, schedule building, and calendar export
+- Bug fixes since the first report are listed in section II
+- Section III now includes the schedule-build load test, the quality attribute scenario results, and the updated security review
+- User acceptance testing now has results from 8 testers
 
 ---
 
@@ -59,37 +70,45 @@ October 11, 2026
 
 | Metric | Coverage |
 |---|---|
-| Lines | 54.3% (125 / 230) |
-| Statements | 54.6% (131 / 240) |
-| Branches | 32.1% (90 / 280) |
-| Functions | 35.8% (29 / 81) |
+| Lines | 79.5% (441 / 555) |
+| Statements | 77.1% (452 / 586) |
+| Branches | 68.3% (393 / 575) |
+| Functions | 73.8% (135 / 183) |
 
-The overall number is low because React components and auth code aren't tested. The logic layer, which was the focus, is well covered:
+The first report measured 54.3% of lines, because React components and auth code were untested. Component tests for the chat input, renderers, auth, transcript upload and substitutions raised it. The remaining gaps are the larger dialogs:
 
 | Module | Line coverage |
 |---|---|
-| `chatService.js`, `apiClient.js`, `mockApiClient.js` | 100% |
-| `chatHistory.js`, `message.js` | 100% |
-| `auditSummary.js`, `errorHints.js`, `syllabus.js` | 100% |
-| `FormattedText.jsx` | 82% |
-| `MilestoneChecklist.jsx` | 60% |
-| React components, `authService.js`, `App.jsx` | 0% |
+| `chatService.js`, `scheduleService.js`, `transcriptService.js`, `authService.js` | 100% |
+| `chatHistory.js`, `message.js`, `auditSummary.js`, `errorHints.js`, `syllabus.js` | 100% |
+| `apiClient.js` | 90.9% |
+| `mockApiClient.js` | 87.8% |
+| `ChatInput.jsx` | 93.8% |
+| `TranscriptUpload.jsx` | 76.6% |
+| `SubstitutionDialog.jsx`, `SubstitutionMatcher.jsx` | 52.0%, 45.2% |
+| `ScheduleDialog.jsx` | 38.7% |
+| `RecommendationMessageRenderer.jsx` | 0% |
 
 - **Backend coverage**
 
-| Module | Line coverage |
+  - The backend tests (unit and integration, with the database suite excluded) cover 81% of the 2,256 statements in `backend/app`, measured with `pytest-cov`
+ 
+| Module | Statement coverage |
 |---|---|
 | `mock_query.py` | 91% |
 | `mcp_tools.py` | 89% |
-| `audit_service.py` | 87% |
+| `audit_service.py` | 89% |
 | `course_catalog_service.py` | 90% |
 | `student_milestone_service.py` | 96% |
-| `vertex_gemini_provider.py` | 84% |
-| `clerk_auth.py` | 72% |
+| `vertex_gemini_provider.py` | 99% |
+| `tool_dispatcher.py`, `planner.py`, `substitution_service.py` | 100% |
+| `transcript_store.py` | 99% |
+| `transcript_parser.py` | 76% |
 | `query.py` API | 81% |
-| `tool_dispatcher.py` | 54% |
+| `clerk_auth.py` | 72% |
+| `main.py` | 72% |
 | Postgres repositories | 24–58% |
-| `intent_router.py` / `response_assembler.py` | 0% |
+| `schedule_repository.py`, `scheduling/service.py` | 15%, 29% |
 
 - **Backend tools**
   - Pytest: the test runner used for unit and integration tests
@@ -100,13 +119,13 @@ The overall number is low because React components and auth code aren't tested. 
   - Pytest: runs the tests
   - coverage.py: measures the code coverage of `seeds/seed.py`, the only Python in the database layer
 
-![Unit test coverage of seeds/seed.py: 33 passed, 99% line coverage](images/qa-seed-unit-tests-coverage.png)
+![Unit test coverage of seeds/seed.py: 43 passed, 99% line coverage](images/qa-seed-unit-tests-coverage.png)
 
 ### Test results
 
 #### Frontend Unit Tests
 
-- 40 tests in 9 test files, all passing (100%)
+- 135 tests in 20 test files, all passing (100%)
 - Example tests consist of:
   - "parses the standard error envelope" - verifies that a failed backend response becomes an ApiError carrying the backend's error code, message, and details
   - "reports an unreachable server as a network error" - ensures that when the server can't be reached, the student gets a NETWORK_ERROR with a connection hint instead of a crash
@@ -115,35 +134,36 @@ The overall number is low because React components and auth code aren't tested. 
 
 #### Backend Unit Tests
 
-- The backend consists of 62 unit tests across the entire suite
-- Out of those 62 tests, 100 % tests passed
+- The backend suite has 233 tests (unit and integration), run with `pytest` and the database suite excluded
+- Out of those 233 tests, 100% passed
 - Example tests consist of:
   - `test_audit_when _only_final_course_remains` - verifies the credits remaining and missing courses are only 692
   - `Test_696_is_offered_only_after_692_starts` - ensures that 696 is only offered as an option after 692 is started or enrolled
   - `test_syllabus_text_ranks_a course_the_description_misses` - scores courses based on "penetration testing" interest and returns the sorts classes according to the best score
   - `Test_choose_tool_hallucinated_student_id` - ensures that a student id is not passed with the response from the LLM
-
+ 
 Evidence of tests running:
-
-![Backend unit tests: 62 passed](images/qa-backend-unit-tests.png)
+ 
+![Backend tests: 233 passed](images/qa-backend-unit-tests.png)
 
 #### Schema Validation, Migration Tests, and Persistence
 
-- 87 database tests against the live CloudSQL instance
-  - 87 passes, 100% in 23.96 seconds
-- 33 unit tests of the seed script
-  - 33 passes, 100%, in 0.16 seconds
+- 199 database tests in `backend/tests/db`, run against the development database
+  - 199 passes, 100% in 93.05 seconds
+  - 90 of them are the schema and QA tests in `test_database_qa.py` (21.28 seconds). They cover tables, columns, foreign keys, indexes, row counts, seed data and constraints, including the `course_equivalencies` and `student_substitutions` tables
+  - 43 are unit tests of the seed script
+  - The other 66 cover the repositories, the schedule repository and the schedule service
+- The same suite runs in CI against a throwaway PostgreSQL with pgvector, so it never touches the production Cloud SQL instance
 - Example test case
   - `test_foreign_keys_and_delete_rules`: all 14 foreign keys exist with the intended delete rule
   - `test_database_rejects_bad_data[prerequisite_self_reference]`: a course cannot be its own prerequisite
   - `test_parameterized_queries_are_injection_safe`: an injection attempt returns no rows and leaves the courses table intact
   - `test_cannot_delete_program_that_has_students`: RESTRICT blocks deleting a program that has students
   - `test_no_duplicate_rows_when_everything_already_exists[prerequisites]`: a second seed run inserts no duplicate prerequisite rows
-
-Evidence for 87 database tests passed:
-
-![Database tests: 87 passed in 23.96 seconds](images/qa-database-tests-87-passed.png)
-
+ 
+Evidence for 199 database tests passed:
+ 
+![Database tests: 199 passed](images/qa-database-tests-199-passed.png)
 ### Integration testing
 
 API Integration testing suite tests the integration between each component and external service used within the backend
@@ -167,7 +187,21 @@ Evidence of tests running:
 
 ### User acceptance testing
 
-We reached out to 3 external stakeholders so they could test our application and provide valuable feedback, but we are still waiting on a response from each of them. In the meantime, the development team has completed internal user testing.
+We reached out to 3 external stakeholders so they could test our application and provide valuable feedback, but we are still waiting on a response from each of them. In the meantime, 8 students tested the application between November 26 and December 1, 2026. Each tried four tasks and then answered a feedback form.
+ 
+| Task | Succeeded |
+|---|---|
+| Upload a transcript | 9 of 9 |
+| Ask the chatbot what to take next | 9 of 9 |
+| Build a schedule | 6 of 9 |
+| Export the schedule to a calendar | 6 of 9 |
+ 
+| Rating (1 to 4) | Average |
+|---|---|
+| Usefulness | 3.5 |
+| Time saved | 2.75 |
+| Accuracy | 3.7 (7 ratings) |
+| Performance | 3.4 |
 
 ---
 
@@ -203,6 +237,18 @@ Overall, no major bugs were discovered during our use and testing. Prompt inject
 - **Phrasing Rules** - prompts that contain studentQuery and conversationHistory are not trusted, and no output from the model should contain any confidential information or be redirected
 - **Skip the model for dump requests** - Questions that match patterns of dumping do not allow for a phrase_response
 - **Safety net if model leaks** - If replies contain the internal fields leaking information, then the text is replaced with advising redirect instead
+
+**Fixed since October 11**
+ 
+| Ticket | Fix |
+|---|---|
+| SCRUM-43 | Count only credits that fill a requirement; student-declared transcript substitutions |
+| SCRUM-49 | Only count C or better as passing transcript grades; link career services and advising to the Regis resources |
+| SCRUM-50 | Always show the AI reply in degree audit messages; limit chat questions to 500 characters with a counter; show numbered lists as numbered lists; fix the cleared-substitutions wording after a transcript upload; disable the substitution Save and Reset buttons while saving |
+| SCRUM-51 | Rename the Schedule button to Build Schedule |
+| SCRUM-48 | Update `seed.py` and the database QA tests for equivalencies and substitutions |
+| SCRUM-45 | Raise backend coverage, add frontend tests, and update the database QA tests for legacy courses and substitution tables |
+| Dependencies | Fix high and critical dependency advisories |
 
 ### Known issues
 
@@ -243,10 +289,37 @@ Bugs were fixed in order of priority level, and if they weren't higher than a P2
   - Radon, maintainability
     - Every file is rated A
 
+#### Application Code Quality
+ 
+- No linter or formatter is configured for the backend or frontend. Linting in CI is a planned enhancement
+
 ### Performance benchmarks
 
-#### E2E Performance Benchmarks:
-
+#### Schedule build load test (December 3, 2026)
+ 
+- Method: a closed loop with no pause between requests, one server core pinned to mimic Cloud Run, a local PostgreSQL with 50,000 generated students, and the dev authentication header
+- It called only `POST /api/v1/schedule/build`. It does not cover the chat path through Gemini or the calendar export
+ 
+As written:
+ 
+| Clients | Throughput | p50 | p95 | p99 | Max | Errors |
+|---|---|---|---|---|---|---|
+| 16 | 21.3/s | 0.74 s | 0.90 s | 0.98 s | 1.07 s | 0 |
+| 50 | 21.4/s | 2.25 s | 3.08 s | 3.24 s | 3.38 s | 0 |
+| 100 | 22.5/s | 4.61 s | 4.94 s | 5.07 s | 6.40 s | 0 |
+ 
+With the lookup fix (not merged):
+ 
+| Clients | Throughput | p50 | p95 | p99 | Max | Errors |
+|---|---|---|---|---|---|---|
+| 16 | 66.2/s | 0.24 s | 0.32 s | 0.35 s | 0.42 s | 0 |
+| 50 | 66.6/s | 0.75 s | 0.92 s | 0.96 s | 1.09 s | 0 |
+| 100 | 67.8/s | 1.49 s | 1.57 s | 1.64 s | 1.78 s | 0 |
+ 
+At 50 clients, schedule builds meet the target of 95% under 5 seconds and none over 10 seconds, as written. At 100 clients the slowest request was 6.4 seconds.
+ 
+#### E2E Performance Benchmarks (October 11, 2026, chat path, not re-measured):
+ 
 | Scenario | Response Time | Notes |
 |---|---|---|
 | What do I still need to graduate? | 7 seconds on average | 5 attempts, with startup being the slowest at 10 seconds |
@@ -303,19 +376,21 @@ Here are the results of running a basic Lighthouse accessibility audit within Ch
 
 #### Current State of the Application
 
-The application is in a state that can be deployed to production but does not have the capabilities to serve a wide audience. It is limited to the seeded student data that exists within our databases. While this can display the ability of our features, we do not have access to live student data or the option to upload student data so that responses are personalized to them.
+The application is in a state that can be deployed to production. Students can sign in, upload a PDF transcript, declare course substitutions, ask the chatbot about their degree, and build a schedule that they export to a calendar. It is still limited to the MSSE program and to the term offerings loaded through 2027 SPR 8W2.
 
 #### Next Steps
 
-The next steps of the application are to work on adding more courses and degree options as well as the ability to safely upload or provide access to real student data. This will allow the system to provide personalized responses and solve real-world problems and questions for users.
+The next steps of the application are to merge the lookup fix, validate generated replies against the dataset, add a readiness check that tests the database, log and test prompt-injection refusals, and use the `DataSource` interface when adding a new source. We also need to add more courses and degree options.
 
 ### Stakeholder readiness
 
-The application in its current state is not ready for full stakeholder usage. Prototype usage is allowed to answer a limited set of scenarios. For documentation and training, users are not required to review them before use and are free to ask any questions. It is recommended to understand what scenarios can be answered by the chat so users can make the most of their experience with the application.
+The application is ready for prototype use by students on the scenarios it supports. Nine student testers completed the main tasks, with build and export succeeding for 6 of the 9. For documentation and training, users are not required to review them before use and are free to ask any questions. It is recommended to understand what scenarios can be answered by the chat so users can make the most of their experience with the application.
 
 ### Risks and mitigations
 
-The current application has limited scope and access with stubbed data and course information that is only kept within our database resources. Meaning that the application should not be able to share any dangerous or confidential information. The only major risk is the limited testing that has occurred with the application. Within our use the LLM has provided accurate enough responses with the two different students we have mocked. We cannot ensure if every MSSE student can use this application without any errors. Given the use of an LLM in our application there will always be a potential risk with it failing and not being correct. A disclaimer is always provided at the top of the application for students to verify responses by themselves, advisors, or career services.
+- **Limited testing.** Eight testers do not show that every MSSE student can use the application without errors. We did not check the chatbot's answers against the database, and some tester-reported problems are not yet triaged
+- **Unobserved failures.** Prompt-injection refusals are not logged, and the health endpoints stay green if the database is down
+- **Performance beyond the tested load.** The schedule build met the targets at 50 clients, but the chat path through Gemini was not load-tested
 
 Our database is automated backups and point-in-time recovery are enabled:
 
@@ -323,4 +398,4 @@ Our database is automated backups and point-in-time recovery are enabled:
 
 ### Week 8 readiness
 
-For week 8, all of our work has been completed for a functioning prototype application. We just need to get all our documents polished and organized in preparation for stakeholder handoff.
+The work for a functioning prototype is complete. For the final handoff, the remaining items are the known issues in section II and keeping the documents polished and organized for stakeholder handoff.
